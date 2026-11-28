@@ -77,15 +77,13 @@ export function ExportForm({ allReports }: { allReports: MonthReport[] }) {
   const goPrevSection = () => setPreviewSection(DECK_KEYS[(sectionIndex - 1 + DECK_KEYS.length) % DECK_KEYS.length]);
   const goNextSection = () => setPreviewSection(DECK_KEYS[(sectionIndex + 1) % DECK_KEYS.length]);
 
-  function toggle(id: string) {
+  // Single-select — clicking any month replaces the current pick. The server
+  // still accepts an array (and can render a 2-month comparison deck if you
+  // ever want to re-enable multi-select here), but the UI is simpler for
+  // Simon's monthly cycle: he exports one month at a time.
+  function pick(id: string) {
     setErr("");
-    if (selected.includes(id)) return setSelected(selected.filter(x => x !== id));
-    if (selected.length >= 2) {
-      // Replace the oldest (first) selection — kept here for parity with the
-      // server's 2-month export cap; a swap toast would help (critique P2).
-      return setSelected([selected[selected.length - 1], id]);
-    }
-    setSelected([...selected, id]);
+    setSelected([id]);
   }
 
   async function download() {
@@ -127,8 +125,12 @@ export function ExportForm({ allReports }: { allReports: MonthReport[] }) {
     <div className="space-y-5">
       <section className="rounded-2xl border border-[var(--color-ice-200)] bg-white dark:bg-[var(--surface-1)] p-5">
         <div className="flex items-baseline justify-between mb-3 gap-2 flex-wrap">
-          <h3 className="font-semibold">Months</h3>
-          <span className="text-[11px] text-[var(--color-ink-600)] tabular-nums">{selected.length} of 2 selected</span>
+          <h3 className="font-semibold">Month</h3>
+          <span className="text-[11px] text-[var(--color-ink-600)] tabular-nums">
+            {selected[0]
+              ? (() => { const m = sorted.find(x => x.id === selected[0]); return m ? `${MONTH_NAMES[m.month - 1]} ${m.year} selected` : "Nothing selected"; })()
+              : "Nothing selected"}
+          </span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
           {sorted.length === 0 && <p className="text-sm text-[var(--color-ink-600)]">No months yet. Create one or run an import first.</p>}
@@ -137,7 +139,8 @@ export function ExportForm({ allReports }: { allReports: MonthReport[] }) {
             return (
               <button
                 key={m.id}
-                onClick={() => toggle(m.id)}
+                onClick={() => pick(m.id)}
+                aria-pressed={active}
                 className={[
                   "rounded-md border px-3 py-2 text-sm text-left transition",
                   active ? "border-[var(--color-ink-800)] bg-[var(--color-ink-800)] text-white" : "border-[var(--color-ice-200)] hover:border-[var(--color-ink-700)]",
