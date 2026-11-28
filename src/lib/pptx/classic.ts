@@ -845,7 +845,13 @@ function slideExpireWriteOff(pptx: PptxGenJS, input: PptxInput) {
     options: { bold: true, colspan: 2, align: "center", fill: headerFill(), color: C.headerText },
   });
 
-  const subHead: PptxGenJS.TableCell[] = [{ text: "" }];
+  // Row-2 sub-headers. The Row-1 "Expire Write-Off Activity" cell has
+  // rowspan: 2, so pptxgenjs auto-emits a vMerge continuation cell at
+  // position 0 of this row. DO NOT prepend an empty cell here -- doing so
+  // adds a 24th cell to a 23-column table, which pushes every QTY/AMT
+  // one column to the right and leaves the month headers misaligned with
+  // their sub-headers. Start directly with the first month's QTY.
+  const subHead: PptxGenJS.TableCell[] = [];
   for (const m of months) {
     const curr = currentIds.has(m.id);
     const bg = curr ? headCurrFill : { color: C.rowAlt };
