@@ -5,15 +5,13 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Download, Layers, Sparkl
 import { PALETTES, DEFAULT_PALETTE_ID, classicSlidePalette, modernSlidePalette } from "@/lib/themes";
 import { SECTION_KEYS, SECTION_META, type MonthReport } from "@/lib/schema";
 import { SlidePreview, type DeckSlide } from "./slide-preview";
-import { PdfExporter } from "./pdf-exporter";
 import { ModernPreviewNotice } from "./modern-preview-notice";
 
 /**
  * Full deck order — cover + agenda open the deck, the 13 section slides
  * carry the content, thankyou closes it. Preview iterates this so Simon
  * can catch a stale presenter name on the cover before HQ sees it.
- * Kept in sync with buildDeckSequence in pdf-exporter.tsx and the
- * server PPTX layouts.
+ * Kept in sync with the server PPTX layouts.
  */
 const DECK_KEYS: DeckSlide[] = ["cover", "agenda", ...SECTION_KEYS, "thankyou"];
 
@@ -124,11 +122,6 @@ export function ExportForm({ allReports }: { allReports: MonthReport[] }) {
       if (url) URL.revokeObjectURL(url);
     }
   }
-
-  const sortedSelected = selected
-    .map(id => allReports.find(m => m.id === id)!)
-    .filter(Boolean)
-    .sort((a, b) => a.year - b.year || a.month - b.month);
 
   return (
     <div className="space-y-5">
@@ -349,13 +342,6 @@ export function ExportForm({ allReports }: { allReports: MonthReport[] }) {
               {err}
             </p>
           )}
-          <PdfExporter
-            months={sortedSelected}
-            siblings={allReports}
-            template={template}
-            paletteOverride={previewPalette}
-            paletteId={paletteId}
-          />
           <button
             disabled={busy || selected.length === 0}
             onClick={download}
