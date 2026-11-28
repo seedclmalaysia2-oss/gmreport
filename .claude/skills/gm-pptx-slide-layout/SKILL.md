@@ -153,9 +153,12 @@ vertical stack; centering keeps the stack visually aligned under its center-
 set header. Right-aligned flush-to-edge numbers leave an uneven left ragged
 edge that reads as drift.
 
-Applied so far: Slide 5 (Sales Quantity), Slide 6 (Top Products). Pattern to
-reach for on any PPTX slide with 3+ numeric columns the owner surfaces as
-"doesn't look balanced."
+Applied so far: Slide 5 (Sales Quantity), Slide 6 (Top Products), Slide 7
+(Sales by ECP), Slide 9 (Product Registration status columns), Slide 10
+(Inventory), Slide 11 (Expire Write-Off), Slide 12 (Financial). **Slide 1
+(Sales Achievement) is the one exception** — its 14-column month grid uses
+right-align by HQ convention; switching to center on 0.77" columns would
+leave 7-digit totals floating in dead space.
 
 ### Editor tables (sections/*): right-align numeric columns
 
@@ -186,15 +189,50 @@ MYR / % / JPY center-aligned in header AND body AND total. Product column
 stays left. Inline preview updated to match. Modern template uses a
 different layout (horizontal bars) — no change needed there.
 
+**Slide 7 — Sales by ECP** (`6d6f027`)
+Outlets / % / Sales (JPY) / Sales (MYR) all center-aligned in header AND
+body AND total. Explicit `colW: [2.80, 2.08, 2.08, 2.08, 2.07]` so the
+ECP label column fits "Overseas / Cash Sales" on one line at 16pt. Inline
+preview updated with matching `<colgroup>`. The editor keeps right-align
+AND a different column order (Outlets → Sales(MYR) → % → Sales(JPY)) —
+that's intentional for data entry; do not try to re-order the editor to
+match the PPTX.
+
 **Slide 8 — Sales by Region** (`e268757`)
 `colW: [5.10, 2.20, 2.20, 2.20]` on the `addTable` call so every region
 name fits on one line at 15pt bold. The Southern Region string is the
 natural width floor; any shorter Region column will wrap it.
 
-**Slide 11 — Expire Stock (Write-Off)** (`771cdfd`)
-"Quantity" / "Amount" → "Qty" / "Amt" on every surface (editor, inline
-preview, Classic PPTX, Modern PPTX). The abbreviations were already in
-the file's own doc comment.
+**Slide 9 — Product Registration** (`3a46e41`)
+Header labels shortened to match the inline preview (`Start`, `Doc OS`,
+`CAB`, `MDA Sub`, `MDA Proc`, `Completion`, `Approval No`) so none wraps
+in the 1.24" column slot. Status columns center-aligned in header AND
+body; Product stays left. `colW: [2.70, 1.24 × 8]` so Product gets the
+room for "DISOP Acuaiss Dual Gel Eyedrop" and the eight status columns
+split the rest evenly.
+
+**Slide 11 — Expire Stock (Write-Off)** (`771cdfd`, `21442bf`, `80e744c`)
+"Quantity" / "Amount" → "Qty" / "Amt" on every surface. Per-month QTY /
+AMT sub-headers render at **9pt regular** (not the 11pt bold other
+headers use) — the row above with the big "OCT-26" month label carries
+the hierarchy; see memory [[slide-11-qty-amt-typography]].
+
+**Critical pptxgenjs rowspan trap:** the Row-1 "Expire Write-Off Activity"
+cell has `rowSpan: 2`. pptxgenjs auto-emits a `vMerge` continuation cell
+at Row-2 position 0 for the spanned column — so Row 2 (`subHead`) must
+NOT prepend `{ text: "" }` for that position. Doing so adds a 24th cell
+to a 23-column table and pushes every QTY / AMT one column right of its
+month header. The fix: start `subHead` directly with the first month's
+QTY (never a placeholder for the rowspanned column). Verify with the
+XML cell-count check — every row must have the same number of `<a:tc>`
+entries.
+
+**Slide 12 — Financial Relationship** (`6d6f027`)
+Per-month (JPY) and (MYR) columns all center-aligned in header AND body
+(including "—" placeholders). Item column stays left. `colW` computed
+from `months.length`: single-month case is `[3.50, 4.00, 4.00]`,
+two-month case is `[3.00, 2.125 × 4]` — Item column always gets enough
+room for "180-365 days long-term" on one line at 16pt.
 
 ## How to verify a slide change
 
@@ -204,12 +242,32 @@ the file's own doc comment.
 2. **Inline preview:** `/report/<YYYY-MM>`, click the slide in the left
    rail, scroll to SLIDE PREVIEW (bottom of the editor). This is what
    Simon sees before export.
-3. **Actual PPTX:** you can't verify the exported file from Claude — the
-   `/api/export` call needs an authenticated session the built-in browser
-   pane doesn't carry, and pptxgenjs renders differently from any browser
-   preview. Ship the fix, note in the commit that re-download is required,
-   and ask the owner to confirm. (This is the one surface where chat
-   verification stops.)
+3. **Scratch render + XML cell-count check** (catches rowspan / colspan
+   bugs the inline preview can't): write a scratch `tsx` that calls
+   `generateClassicPptx` against real DB data, save the `.pptx`, unzip
+   it, then inspect the slide's XML. Every `<a:tr>` in a single table
+   must have the SAME number of `<a:tc>` cells — pptxgenjs auto-emits
+   `vMerge` continuation cells for rowspan positions, so if you also
+   prepend an empty cell for that slot you get an off-by-one that
+   cascades across every subsequent column. This is how the Slide 11
+   QTY/AMT shift bug (`80e744c`) was caught.
+
+   ```bash
+   # Quick cell-count check across row 1-3 of a specific slide:
+   cd <unpacked.pptx>
+   python -c "
+   import re
+   xml = open('ppt/slides/slideN.xml').read()
+   rows = re.findall(r'<a:tr[^>]*>(.*?)</a:tr>', xml, re.DOTALL)
+   for i, r in enumerate(rows[:3]):
+       tcs = re.findall(r'<a:tc[^>]*(?:/>|>.*?</a:tc>)', r, re.DOTALL)
+       print(f'Row {i+1}: {len(tcs)} cells')
+   "
+   ```
+4. **Actual PPTX on live:** the only thing Claude can't verify is
+   PowerPoint's own rendering of the exported file. Ship the fix, note
+   in the commit that re-download is required, and ask the owner to
+   confirm visually.
 
 ## Standing rule (per CLAUDE.md)
 
