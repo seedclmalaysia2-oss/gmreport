@@ -500,10 +500,11 @@ function slideSalesByQuantity(pptx: PptxGenJS, input: PptxInput) {
   ]);
 
   // 29 products + 1 header + 1 total = 31 rows. Slide h 7.5 - title 0.75 ≈ 6.7in available.
-  // Leave ~0.7in at the bottom for an optional commentary runs block.
-  const hasCommentary = !!(input.months[input.months.length - 1].salesByQuantity?.commentary ?? "").replace(/<[^>]*>/g, "").trim();
+  // Commentary is deliberately omitted from the printout on Slide 5 (owner
+  // preference) — the table uses the full height instead. Commentary stays
+  // visible on the web page.
   s.addTable(rows, {
-    x: 0.25, y: 0.82, w: 12.85, h: hasCommentary ? 5.8 : 6.48,
+    x: 0.25, y: 0.82, w: 12.85, h: 6.48,
     fontFace: FONT, fontSize: 9.5,
     // Five numeric columns identical width; Product fills the rest.
     // (12.85 - 4.35) / 5 = 1.70in per numeric column.
@@ -511,10 +512,6 @@ function slideSalesByQuantity(pptx: PptxGenJS, input: PptxInput) {
     border: { type: "solid", pt: 0.5, color: C.tableBorder },
     autoPage: false,
   });
-  if (hasCommentary) {
-    const runs = htmlToPptxRuns(input.months[input.months.length - 1].salesByQuantity?.commentary, 11);
-    s.addText(runs, { x: 0.25, y: 6.70, w: 12.85, h: 0.72, fontFace: FONT, color: C.text, valign: "top", wrap: true });
-  }
 }
 
 function slideTopProducts(pptx: PptxGenJS, input: PptxInput) {
@@ -551,13 +548,8 @@ function slideTopProducts(pptx: PptxGenJS, input: PptxInput) {
     placeTable(input.months[0], 0.86, 11.77);
   }
 
-  // Optional commentary below the table.
-  const commentary = input.months[input.months.length - 1].topProducts?.commentary ?? "";
-  if (commentary.replace(/<[^>]*>/g, "").trim()) {
-    s.addText(htmlToPptxRuns(commentary, 12), {
-      x: 0.86, y: 6.60, w: 11.77, h: 0.82, fontFace: FONT, color: C.text, valign: "top", wrap: true,
-    });
-  }
+  // Commentary is deliberately omitted from the printout on Slide 6 (owner
+  // preference) — stays visible on the web page only.
 }
 
 function slideSalesByECP(pptx: PptxGenJS, input: PptxInput) {
