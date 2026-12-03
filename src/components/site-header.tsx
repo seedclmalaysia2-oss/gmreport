@@ -61,7 +61,8 @@ export function SiteHeader({ build, who }: { build: string; who: Who }) {
             button={<>{reportIcon}GM Report{caret}</>}
           >
             <p className="tm-head">SEED CL apps</p>
-            {SEED_APPS.map(a => (
+            {/* Only the GM and admins see the other SEED CL apps (GM, 2026-12-03); everyone else sees this app and the hub. */}
+            {(who.role === "Malaysia GM" || who.role === "Hub admin" ? SEED_APPS : SEED_APPS.filter(a => a.key === THIS_APP)).map(a => (
               <a key={a.key} className="as-item" href={a.key === THIS_APP ? "/" : a.href} aria-current={a.key === THIS_APP ? "true" : undefined}>
                 <span className="as-mark" aria-hidden="true">{a.name.slice(0, 1)}</span>
                 <span className="as-text"><span className="as-name">{a.name}</span><span className="as-hint">{a.hint}</span></span>
