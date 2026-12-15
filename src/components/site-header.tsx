@@ -56,7 +56,7 @@ export function SiteHeader({ build, who }: { build: string; who: Who }) {
           <img className="tb-logo" src="/brand/logo.jpg" alt="" width={64} height={36} />
         </Link>
         {who ? (
-          <TopMenu
+          <TopMenu id="tb-apps-panel"
             className="tb-pill tb-app" panelClass="as-panel" label="GM Report. Switch to another SEED CL app"
             button={<>{reportIcon}GM Report{caret}</>}
           >
@@ -102,7 +102,7 @@ export function SiteHeader({ build, who }: { build: string; who: Who }) {
 
       {who && (
         <div className="tb-right">
-          <TopMenu
+          <TopMenu id="tb-user-panel"
             className="tb-who" panelClass="um-panel" label={`Signed in as ${nameCase(who.name)}. Account menu`}
             button={<>
               <span className="tb-avatar" aria-hidden="true">{initials(who.name)}</span>
