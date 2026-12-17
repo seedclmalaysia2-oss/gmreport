@@ -45,6 +45,7 @@ const reportIcon = (
  * on the server by `buildNumber()` in the root layout.
  */
 export function SiteHeader({ build, who }: { build: string; who: Who }) {
+  const buildShort = build.replace(/^\d{6}\s+/, "");
   const pathname = usePathname() || "/";
   const here = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
@@ -80,7 +81,12 @@ export function SiteHeader({ build, who }: { build: string; who: Who }) {
           <span className="tb-pill">{reportIcon}GM Report</span>
         )}
         {/* The running build and the light / dark switch stay in view: a moon or a sun, no words. */}
-        <span className="tb-build">{build}</span>
+        {/* On a phone the badge keeps just "build 00215" so it still fits beside the pill;
+            the full label is in the account menu too (GM, 2026-12-17). */}
+        <span className="tb-build" title={build}>
+          <span className="tb-build-full">{build}</span>
+          <span className="tb-build-short">{buildShort}</span>
+        </span>
         <ThemeToggle className="tb-icon" />
       </div>
 
@@ -116,6 +122,7 @@ export function SiteHeader({ build, who }: { build: string; who: Who }) {
             <div className="um-who">
               <span className="um-name">{nameCase(who.name)}</span>
               <span className="um-role">{who.role}</span>
+              <span className="um-build">Version {build}</span>
             </div>
             <ReloadRow />
             <LogoutButton variant="menu" />
