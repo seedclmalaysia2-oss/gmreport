@@ -91,6 +91,12 @@ html.dark .tb-avatar { color: var(--text-primary); }
 }
 @media (max-width: 420px) {
   .tb-pill { padding: 5px 10px; font-size: .75rem; }
+  /* Narrow phones: the build badge stays in the first row, so the gaps and logo tighten (GM, 2026-12-17). */
+  .tb { gap: 6px; }
+  .tb-left { gap: 6px; }
+  .tb-logo { width: 40px; height: auto; }
+  .tb-build { padding: 3px 6px; }
+  .tb-right { padding-left: 6px; }
 }
 @media print { .tb { display: none !important; } }
 
